@@ -10,6 +10,8 @@ import WalletIconPicker from "@/components/WalletIconPicker";
 import { transactionTypes } from "@/constants/data";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { AuthContext } from "@/contexts/authContext";
+import { useLanguage } from "@/contexts/languageContext";
+import { TranslationKey } from "@/locales/translations";
 
 import {
   createOrUpdateTransaction,
@@ -129,6 +131,7 @@ const TransactionModal = () => {
   const params = useLocalSearchParams();
 
   const user = useContext(AuthContext)?.user;
+  const { t } = useLanguage();
 
   const [showCustomize, setShowCustomize] = useState(false);
 
@@ -232,8 +235,10 @@ const TransactionModal = () => {
 
   const categoryData = useMemo(
     () =>
-      transactionData.type === "income" ? incomeCategories : expenseCategories,
-    [transactionData.type],
+      (transactionData.type === "income" ? incomeCategories : expenseCategories).map(
+        (item) => ({ ...item, label: t(`category.${item.value}` as TranslationKey) }),
+      ),
+    [transactionData.type, t],
   );
 
   const walletDropdownData = useMemo(
@@ -251,10 +256,10 @@ const TransactionModal = () => {
   const transactionTypeData = useMemo(
     () =>
       transactionTypes.map((item: any) => ({
-        label: item.label,
+        label: t(item.value === "income" ? "transaction.income" : "transaction.expense"),
         value: item.value,
       })),
-    [],
+    [t],
   );
 
   // ==============================
@@ -450,7 +455,7 @@ const TransactionModal = () => {
     <ModalWrapper>
       <View style={styles.container}>
         <Header
-          title={isEditing ? "Edit Transaction" : "New Transaction"}
+          title={isEditing ? t("transaction.edit") : t("transaction.new")}
           leftIcon={<BackButton />}
           style={{
             marginBottom: spacingY._10,
@@ -464,12 +469,12 @@ const TransactionModal = () => {
         >
           {/* TRANSACTION TYPE */}
 
-          <FormField label="Transaction Type">
+          <FormField label={t("transaction.type")}>
             <Dropdown
               {...getDropdownProps()}
               data={transactionTypeData}
               maxHeight={200}
-              placeholder="Select type"
+              placeholder={t("transaction.selectType")}
               value={transactionData.type}
               onChange={(item) =>
                 setTransactionData((prev) => ({
@@ -486,12 +491,12 @@ const TransactionModal = () => {
 
           {/* CATEGORY */}
 
-          <FormField label="Category">
+          <FormField label={t("transaction.category")}>
             <Dropdown
               {...getDropdownProps()}
               data={categoryData}
               maxHeight={300}
-              placeholder="Select category"
+              placeholder={t("transaction.selectCategory")}
               value={transactionData.category}
               onChange={(item: CategoryOption) =>
                 setTransactionData((prev) => ({
@@ -504,10 +509,10 @@ const TransactionModal = () => {
 
           {/* TRANSACTION NAME */}
 
-          <FormField label="Transaction Name">
+          <FormField label={t("transaction.name")}>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Lunch, Salary..."
+              placeholder={t("transaction.namePlaceholder")}
               placeholderTextColor={colors.neutral500}
               value={transactionData.name ?? ""}
               onChangeText={(name) =>
@@ -521,7 +526,7 @@ const TransactionModal = () => {
 
           {/* AMOUNT */}
 
-          <FormField label="Amount">
+          <FormField label={t("transaction.amount")}>
             <TextInput
               style={styles.input}
               placeholder="¥0"
@@ -543,17 +548,17 @@ const TransactionModal = () => {
 
           {/* WALLET */}
 
-          <FormField label="Wallet">
+          <FormField label={t("transaction.wallet")}>
             <Dropdown
               {...getDropdownProps()}
               data={walletDropdownData}
               maxHeight={300}
               placeholder={
                 walletLoading
-                  ? "Loading wallets..."
+                  ? t("transaction.loadingWallets")
                   : wallets.length === 0
-                    ? "No wallets"
-                    : "Select wallet"
+                    ? t("transaction.noWallets")
+                    : t("transaction.selectWallet")
               }
               value={transactionData.walletId}
               disable={walletLoading || wallets.length === 0}
@@ -568,7 +573,7 @@ const TransactionModal = () => {
 
           {/* TRANSACTION DATE */}
 
-          <FormField label="Transaction Date">
+          <FormField label={t("transaction.date")}>
             <TransactionDateInput
               value={transactionData.transactionDate ?? new Date()}
               maximumDate={new Date()}
@@ -583,10 +588,10 @@ const TransactionModal = () => {
 
           {/* DESCRIPTION */}
 
-          <FormField label="Description" optional>
+          <FormField label={t("transaction.description")} optional>
             <TextInput
               style={[styles.input, styles.descriptionInput]}
-              placeholder="Add a note about this transaction"
+              placeholder={t("transaction.descriptionPlaceholder")}
               placeholderTextColor={colors.neutral500}
               multiline
               textAlignVertical="top"
@@ -668,14 +673,14 @@ const TransactionModal = () => {
             ]}
           >
             <Typo color={colors.rose} fontWeight="700">
-              {deleting ? "Deleting..." : "Delete"}
+              {deleting ? `${t("transaction.delete")}...` : t("transaction.delete")}
             </Typo>
           </TouchableOpacity>
         )}
 
         <Button onPress={onSubmit} loading={loading} style={{ flex: 1 }}>
           <Typo color={colors.black} fontWeight="700">
-            {isEditing ? "Update Transaction" : "Add Transaction"}
+            {isEditing ? t("transaction.update") : t("transaction.add")}
           </Typo>
         </Button>
       </View>
@@ -695,21 +700,22 @@ const FormField = ({
   label: string;
   optional?: boolean;
   children: React.ReactNode;
-}) => (
-  <View style={styles.inputContainer}>
-    <View style={styles.fieldLabelRow}>
-      <Typo color={colors.neutral200}>{label}</Typo>
-
-      {optional && (
-        <Typo color={colors.neutral500} size={14}>
-          (optional)
-        </Typo>
-      )}
+}) => {
+  const { t } = useLanguage();
+  return (
+    <View style={styles.inputContainer}>
+      <View style={styles.fieldLabelRow}>
+        <Typo color={colors.neutral200}>{label}</Typo>
+        {optional && (
+          <Typo color={colors.neutral500} size={14}>
+            ({t("transaction.optional")})
+          </Typo>
+        )}
+      </View>
+      {children}
     </View>
-
-    {children}
-  </View>
-);
+  );
+};
 
 // ==============================
 // DROPDOWN PROPS

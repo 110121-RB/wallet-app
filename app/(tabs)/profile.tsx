@@ -3,6 +3,8 @@ import ScreenWrapper from "@/components/ScreenWrapper";
 import Typo from "@/components/Typo";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { AuthContext } from "@/contexts/authContext";
+import { useLanguage } from "@/contexts/languageContext";
+import { AppLanguage, languageNames } from "@/locales/translations";
 import { getProfileImage } from "@/services/imageService";
 import { accountOptionType } from "@/types";
 import { verticalScale } from "@/utils/styling";
@@ -23,28 +25,29 @@ const Profile = () => {
   const authContext = React.useContext(AuthContext);
   const user = authContext?.user;
   const route = useRouter();
+  const { language, setLanguage, t } = useLanguage();
 
   const accountOptions: accountOptionType[] = [
     {
-      title: "Edit Profile",
+      title: t("profile.edit"),
       icon: <Icons.UserIcon size={26} color={colors.white} weight="fill" />,
       routeName: "/(modals)/profileModal",
       bgColor: "#6366f1",
     },
     {
-      title: "Settings",
+      title: t("profile.settings"),
       icon: <Icons.GearSixIcon size={26} color={colors.white} weight="fill" />,
       // routeName: "/(modals)/profileModal",
       bgColor: "#059669",
     },
     {
-      title: "Privacy Policy",
+      title: t("profile.privacy"),
       icon: <Icons.LockIcon size={26} color={colors.white} weight="fill" />,
       // routeName: "/(modals)/profileModal",
       bgColor: colors.neutral600,
     },
     {
-      title: "Logout",
+      title: t("profile.logout"),
       icon: <Icons.PowerIcon size={26} color={colors.white} weight="fill" />,
       bgColor: "#e11d48",
     },
@@ -79,7 +82,7 @@ const Profile = () => {
   const showLogoutAlert = () => {
     // Web / Vercel
     if (Platform.OS === "web") {
-      const confirmed = window.confirm("Are you sure you want to logout?");
+      const confirmed = window.confirm(t("profile.confirm"));
 
       if (confirmed) {
         void handleLogout();
@@ -89,13 +92,13 @@ const Profile = () => {
     }
 
     // Expo iOS / Android
-    Alert.alert("Confirm", "Are you sure you want to logout?", [
+    Alert.alert(t("profile.logout"), t("profile.confirm"), [
       {
-        text: "Cancel",
+        text: t("common.cancel"),
         style: "cancel",
       },
       {
-        text: "Logout",
+        text: t("profile.logout"),
         style: "destructive",
         onPress: () => {
           void handleLogout();
@@ -105,7 +108,7 @@ const Profile = () => {
   };
 
   const handlePress = (item: accountOptionType) => {
-    if (item.title == "Logout") {
+    if (item.title === t("profile.logout")) {
       showLogoutAlert();
       return;
     }
@@ -115,7 +118,7 @@ const Profile = () => {
   return (
     <ScreenWrapper>
       <View style={styles.container}>
-        <Header title="Profile" style={{ marginVertical: spacingY._10 }} />
+        <Header title={t("profile.title")} style={{ marginVertical: spacingY._10 }} />
         {/* userinfo */}
         <View style={styles.userInfo}>
           {/* avatar */}
@@ -136,6 +139,26 @@ const Profile = () => {
             <Typo size={15} color={colors.neutral400}>
               {user?.email}
             </Typo>
+          </View>
+        </View>
+        <View style={styles.languageSection}>
+          <Typo size={15} fontWeight="600">{t("profile.language")}</Typo>
+          <View style={styles.languageRow}>
+            {(Object.keys(languageNames) as AppLanguage[]).map((item) => (
+              <TouchableOpacity
+                key={item}
+                onPress={() => void setLanguage(item)}
+                style={[styles.languageButton, language === item && styles.languageButtonActive]}
+              >
+                <Typo
+                  size={13}
+                  fontWeight="600"
+                  color={language === item ? colors.black : colors.neutral200}
+                >
+                  {languageNames[item]}
+                </Typo>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
         {/* account opption */}
@@ -225,7 +248,28 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(17),
   },
   accountOptions: {
-    marginTop: spacingY._35,
+    marginTop: spacingY._20,
+  },
+  languageSection: {
+    marginTop: spacingY._25,
+    gap: spacingY._10,
+  },
+  languageRow: {
+    flexDirection: "row",
+    gap: spacingX._7,
+  },
+  languageButton: {
+    flex: 1,
+    minHeight: verticalScale(40),
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.neutral600,
+    borderRadius: radius._10,
+  },
+  languageButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   flexRow: {
     flexDirection: "row",

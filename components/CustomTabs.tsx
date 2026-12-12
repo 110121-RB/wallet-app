@@ -1,4 +1,5 @@
 import { colors, spacingY } from "@/constants/theme";
+import { useLanguage } from "@/contexts/languageContext";
 import { verticalScale } from "@/utils/styling";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import * as Icons from "phosphor-react-native";
@@ -16,6 +17,14 @@ export default function CustomTabs({
   descriptors,
   navigation,
 }: BottomTabBarProps) {
+  const { t } = useLanguage();
+  const routeLabels: Record<string, string> = {
+    index: t("tabs.home"),
+    statistics: t("tabs.statistics"),
+    budget: t("tabs.budget"),
+    wallet: t("tabs.wallet"),
+    profile: t("tabs.profile"),
+  };
   const tabbarIcons: any = {
     index: (isFocused: boolean) => (
       <Icons.House
@@ -58,12 +67,7 @@ export default function CustomTabs({
       {state.routes.map((route, index) => {
         const options = descriptors[route.key].options;
 
-        const label =
-          options.tabBarLabel !== undefined
-            ? options.tabBarLabel
-            : options.title !== undefined
-              ? options.title
-              : route.name;
+        const label = routeLabels[route.name] ?? options.title ?? route.name;
 
         const isFocused = state.index === index;
 

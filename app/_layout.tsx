@@ -1,4 +1,5 @@
 import { AuthContext, AuthProvider } from "@/contexts/authContext";
+import { LanguageProvider } from "@/contexts/languageContext";
 import { Stack, useRouter, useSegments } from "expo-router";
 import React, { useContext, useEffect } from "react";
 import { StyleSheet } from "react-native";
@@ -44,6 +45,10 @@ const StackLayout = () => {
         }}
       />
       <Stack.Screen
+        name="(modals)/aiAssistantModal"
+        options={{ presentation: "modal" }}
+      />
+      <Stack.Screen
         name="(modals)/budgetModal"
         options={{
           presentation: "modal",
@@ -71,9 +76,11 @@ const StackLayout = () => {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StackLayout></StackLayout>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <StackLayout />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }
 

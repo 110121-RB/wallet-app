@@ -5,6 +5,7 @@ import TransactionList from "@/components/TransactionList";
 import Typo from "@/components/Typo";
 import { colors, spacingX, spacingY } from "@/constants/theme";
 import { AuthContext } from "@/contexts/authContext";
+import { useLanguage } from "@/contexts/languageContext";
 import { getUserTransactions } from "@/services/transactionService";
 import { getUserWallets } from "@/services/walletService";
 import { TransactionType, WalletType } from "@/types";
@@ -25,6 +26,7 @@ const Home = () => {
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const router = useRouter();
+  const { t } = useLanguage();
   const [wallets, setWallets] = useState<WalletType[]>([]);
   const [transactions, setTransactions] = useState<TransactionType[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,7 +81,7 @@ const Home = () => {
         <View style={styles.header}>
           <View style={{ gap: 4 }}>
             <Typo size={16} color={colors.neutral400}>
-              Hello
+              {t("home.hello")}
             </Typo>
             <Typo size={20} fontWeight={"500"}>
               {authContext?.user?.name ?? "User"}
@@ -111,6 +113,22 @@ const Home = () => {
           </View>
 
           <TouchableOpacity
+            style={styles.aiShortcut}
+            onPress={() => router.push("/(modals)/aiAssistantModal" as any)}
+          >
+            <View style={styles.aiIcon}>
+              <Icons.SparkleIcon size={24} color={colors.black} weight="fill" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Typo size={16} fontWeight="700">{t("home.aiTitle")}</Typo>
+              <Typo size={12} color={colors.neutral400}>
+                {t("home.aiSubtitle")}
+              </Typo>
+            </View>
+            <Icons.CaretRightIcon size={20} color={colors.neutral400} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={styles.recurringShortcut}
             onPress={() => router.push("/recurring" as any)}
           >
@@ -118,8 +136,8 @@ const Home = () => {
               <Icons.ArrowsClockwiseIcon size={22} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Typo size={15} fontWeight="600">Recurring transactions</Typo>
-              <Typo size={12} color={colors.neutral400}>Manage automatic income and expenses</Typo>
+              <Typo size={15} fontWeight="600">{t("home.recurring")}</Typo>
+              <Typo size={12} color={colors.neutral400}>{t("home.recurringSubtitle")}</Typo>
             </View>
             <Icons.CaretRightIcon size={20} color={colors.neutral400} />
           </TouchableOpacity>
@@ -132,8 +150,8 @@ const Home = () => {
               <Icons.TargetIcon size={22} color={colors.primary} weight="fill" />
             </View>
             <View style={{ flex: 1 }}>
-              <Typo size={15} fontWeight="600">Savings goals</Typo>
-              <Typo size={12} color={colors.neutral400}>Track progress toward your plans</Typo>
+              <Typo size={15} fontWeight="600">{t("home.goals")}</Typo>
+              <Typo size={12} color={colors.neutral400}>{t("home.goalsSubtitle")}</Typo>
             </View>
             <Icons.CaretRightIcon size={20} color={colors.neutral400} />
           </TouchableOpacity>
@@ -200,6 +218,24 @@ const styles = StyleSheet.create({
     padding: spacingX._15,
     backgroundColor: colors.neutral800,
     borderRadius: 16,
+  },
+  aiShortcut: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacingX._12,
+    padding: spacingX._15,
+    backgroundColor: colors.neutral900,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 16,
+  },
+  aiIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
   },
   recurringIcon: {
     width: 42,
