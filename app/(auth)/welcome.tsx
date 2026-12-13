@@ -28,7 +28,10 @@ const Welcome = () => {
             onPress={() => router.push("/(auth)/login")}
             style={[styles.loginButton, isWideWeb && styles.webLoginButton]}
           >
-            <Typo fontWeight={"500"} style={isWideWeb && styles.webSignIn}>
+            <Typo
+              fontWeight={"500"}
+              style={isWideWeb ? styles.webSignIn : undefined}
+            >
               Sign in
             </Typo>
           </TouchableOpacity>
@@ -50,14 +53,14 @@ const Welcome = () => {
             <Typo
               size={30}
               fontWeight={"800"}
-              style={isWideWeb && styles.webHeadline}
+              style={isWideWeb ? styles.webHeadline : undefined}
             >
               Always take control
             </Typo>
             <Typo
               size={30}
               fontWeight={"800"}
-              style={isWideWeb && styles.webHeadline}
+              style={isWideWeb ? styles.webHeadline : undefined}
             >
               of your finances
             </Typo>
@@ -73,14 +76,14 @@ const Welcome = () => {
             <Typo
               size={17}
               color={colors.textLight}
-              style={isWideWeb && styles.webBodyText}
+              style={isWideWeb ? styles.webBodyText : undefined}
             >
               Finances must be arranged to set a better
             </Typo>
             <Typo
               size={17}
               color={colors.textLight}
-              style={isWideWeb && styles.webBodyText}
+              style={isWideWeb ? styles.webBodyText : undefined}
             >
               lifestyle in future
             </Typo>
@@ -98,7 +101,7 @@ const Welcome = () => {
                 size={22}
                 fontWeight={"600"}
                 color={colors.neutral900}
-                style={isWideWeb && styles.webButtonText}
+                style={isWideWeb ? styles.webButtonText : undefined}
               >
                 Get Started
               </Typo>
