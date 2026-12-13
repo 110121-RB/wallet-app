@@ -1,0 +1,5 @@
+project_id = "mzaqqpqbgvtjjzhdnnnz"
+
+[functions.ai-receipt]
+verify_jwt = true
+entrypoint = "./functions/ai-receipt/index.ts"

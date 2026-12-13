@@ -35,7 +35,9 @@ Rules:
 - Use JPY only when the receipt shows yen, 円, ¥, or clearly Japanese currency context.
 - Lower confidence for blurry, cropped, conflicting, or uncertain information.
 - Ask for clarification when total or date cannot be read.
-- Put the merchant in merchantName and a concise item summary in description.`;
+- Put the merchant name in both merchantName and description.
+- Description must contain only the concise shop or merchant name, such as "AEON", "Uniqlo", or "7-Eleven".
+- Do not include purchased item names or an item summary in description.`;
 
     return json(
       await generateDraft([
