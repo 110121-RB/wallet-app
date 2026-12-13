@@ -139,20 +139,14 @@ const AIAssistantModal = () => {
   };
 
   const reviewDraft = () => {
-    if (!draft?.type || !draft.amount || !draft.transactionDate) {
-      showMessage(
-        "More information needed",
-        "Please update your request so the amount, type, and transaction date are clear.",
-      );
-      return;
-    }
+    if (!draft) return;
 
     const matchedWallet = wallets.find((wallet) => wallet.name === draft.walletName);
     router.push({
       pathname: "/(modals)/transactionModal",
       params: {
-        type: draft.type,
-        amount: String(draft.amount),
+        type: draft.type ?? "expense",
+        amount: draft.amount ? String(draft.amount) : undefined,
         category: draft.category ?? undefined,
         walletId: matchedWallet?.id,
         name:
@@ -160,7 +154,7 @@ const AIAssistantModal = () => {
           draft.description ||
           (draft.type === "expense" ? "Expense" : "Income"),
         description: draft.description ?? undefined,
-        transactionDate: draft.transactionDate,
+        transactionDate: draft.transactionDate ?? undefined,
       },
     });
   };
