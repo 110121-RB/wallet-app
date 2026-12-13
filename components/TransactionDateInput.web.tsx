@@ -15,6 +15,14 @@ const formatDate = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
+const formatDisplayDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}年${month}月${day}日`;
+};
+
 const TransactionDateInput = ({ value, onChange, maximumDate }: Props) => {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const dateString = event.currentTarget.value;
@@ -47,27 +55,52 @@ const TransactionDateInput = ({ value, onChange, maximumDate }: Props) => {
   };
 
   return (
-    <input
-      type="date"
-      aria-label="Transaction Date"
-      value={formatDate(value)}
-      max={maximumDate ? formatDate(maximumDate) : undefined}
-      onChange={handleChange}
+    <div
       style={{
+        position: "relative",
         width: "100%",
-        height: 70,
+        height: 54,
         boxSizing: "border-box",
-        padding: "0 30px",
+        display: "flex",
+        alignItems: "center",
+        padding: "0 15px",
+        overflow: "hidden",
         backgroundColor: colors.neutral800,
-        color: colors.white,
         border: `1px solid ${colors.neutral300}`,
         borderRadius: radius._15,
-        fontSize: 20,
-        fontFamily: "inherit",
-        colorScheme: "dark",
-        cursor: "pointer",
       }}
-    />
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          color: colors.white,
+          fontSize: 14,
+          fontFamily: "inherit",
+          lineHeight: "20px",
+          pointerEvents: "none",
+        }}
+      >
+        {formatDisplayDate(value)}
+      </span>
+
+      <input
+        type="date"
+        aria-label="Transaction Date"
+        value={formatDate(value)}
+        max={maximumDate ? formatDate(maximumDate) : undefined}
+        onChange={handleChange}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          margin: 0,
+          padding: 0,
+          opacity: 0,
+          cursor: "pointer",
+        }}
+      />
+    </div>
   );
 };
 
